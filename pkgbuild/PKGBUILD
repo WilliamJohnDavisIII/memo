@@ -1,7 +1,7 @@
 # Builds the working tree, for trying changes with bin/install. The release
 # package for Omarchy is packaging/omarchy-pkgs/pkgbuilds/memo/PKGBUILD.
 pkgname=memo
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Record voice memos with one key, theme-synced for Omarchy'
 arch=('x86_64' 'aarch64')
