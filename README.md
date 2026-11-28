@@ -76,4 +76,4 @@ and `ffmpeg`, all part of Omarchy.
 ## License
 
 MIT. Theme and language following come from Omacut and Monologue by David
-Heinemeier Hansson.
+Heinemeier Hansson, also under MIT; see [NOTICE](NOTICE).
