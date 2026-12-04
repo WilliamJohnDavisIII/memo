@@ -21,7 +21,7 @@ depends=(
 optdepends=('superwhisper-bin: transcribe memos with T')
 makedepends=('gcc' 'make')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('71efe4c467316360c791a3b8e9ab6986f118eb118e193af3e29b27e8669c5a7c')
+sha256sums=('ce550d39e0cf2b8e05d6d49e9922bb1b055e4029f8167740a06c1230e5c7e029')
 
 build() {
   cd "$srcdir/$pkgname-$pkgver"
