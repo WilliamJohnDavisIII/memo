@@ -12,13 +12,16 @@ ApplicationWindow {
     minimumHeight: 440
     visible: true
     title: "Memo"
-    color: "#0e0e10"
+    color: theme.background
 
-    Material.theme: Material.Dark
+    Material.theme: theme.light ? Material.Light : Material.Dark
+    Material.foreground: theme.foreground
+    Material.background: theme.surface
     Material.accent: theme.accent
     Material.roundedScale: theme.radius
 
-    readonly property color dim: "#8a8a8f"
+    readonly property color dim: theme.dim
+    function ink(alpha) { const c = Qt.color(theme.foreground); return Qt.rgba(c.r, c.g, c.b, alpha) }
     property bool helpVisible: false
     // A question waiting on a yes: { kind, title, detail, keep, action, run }.
     property var pending: null
@@ -218,7 +221,7 @@ ApplicationWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
                     anchors.topMargin: 20
-                    color: ringMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.04) : "transparent"
+                    color: ringMouse.containsMouse ? win.ink(0.04) : "transparent"
                     border.width: 3
                     border.color: theme.accent
                     opacity: backend.saving ? 0.5 : 1
@@ -258,7 +261,7 @@ ApplicationWindow {
                             width: 3
                             height: Math.max(3, 44 * backend.levels[index])
                             radius: Math.min(1.5, theme.radius)
-                            color: backend.recording ? theme.accent : Qt.rgba(1, 1, 1, 0.12)
+                            color: backend.recording ? theme.accent : win.ink(0.12)
                         }
                     }
                 }
@@ -272,7 +275,7 @@ ApplicationWindow {
                         : qsTr("Space to record")
                     font.pixelSize: backend.recording ? 30 : 15
                     font.weight: backend.recording ? Font.Light : Font.Normal
-                    color: backend.recording ? "white" : win.dim
+                    color: backend.recording ? theme.foreground : win.dim
                 }
             }
 
@@ -280,7 +283,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 visible: backend.error !== ""
                 text: backend.error
-                color: "#ff6b6b"
+                color: theme.error
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -320,8 +323,8 @@ ApplicationWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: Math.min(8, theme.radius)
-                        color: row.selected ? Qt.rgba(1, 1, 1, 0.07)
-                             : rowMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.035) : "transparent"
+                        color: row.selected ? win.ink(0.07)
+                             : rowMouse.containsMouse ? win.ink(0.035) : "transparent"
                     }
 
                     Rectangle {
@@ -351,7 +354,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 text: win.dayOf(row.modelData.created)
                                 font.pixelSize: 15
-                                color: "white"
+                                color: theme.foreground
                                 elide: Text.ElideRight
                             }
                             Label {
@@ -368,7 +371,7 @@ ApplicationWindow {
                                                                  : row.modelData.transcript.replace(/\s+/g, " ")
                                 font.pixelSize: 13
                                 font.italic: row.modelData.transcribing
-                                color: row.modelData.transcribing ? theme.accent : Qt.rgba(1, 1, 1, 0.7)
+                                color: row.modelData.transcribing ? theme.accent : win.ink(0.7)
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
                             }
@@ -379,7 +382,7 @@ ApplicationWindow {
                                 : row.modelData.duration >= 0 ? win.clock(row.modelData.duration) : ""
                             font.pixelSize: 13
                             font.features: { "tnum": 1 }
-                            color: row.active ? "white" : win.dim
+                            color: row.active ? theme.foreground : win.dim
                         }
                     }
 
@@ -406,7 +409,7 @@ ApplicationWindow {
                 horizontalAlignment: Text.AlignHCenter
                 text: win.notice !== "" ? win.notice
                     : qsTr("%n memos", "", backend.memos.length) + "   ·   " + qsTr("? for shortcuts")
-                color: Qt.rgba(1, 1, 1, 0.3)
+                color: win.ink(0.3)
                 font.pixelSize: 12
             }
         }
@@ -416,7 +419,7 @@ ApplicationWindow {
         Rectangle {
             anchors.fill: parent
             visible: win.confirming
-            color: Qt.rgba(0, 0, 0, 0.75)
+            color: Qt.rgba(0, 0, 0, theme.light ? 0.35 : 0.75)
 
             MouseArea { anchors.fill: parent; onClicked: win.pending = null }
 
@@ -427,8 +430,8 @@ ApplicationWindow {
                 width: Math.min(parent.width - 40, Math.max(340, keepButton.implicitWidth + actionButton.implicitWidth + 72))
                 height: confirmColumn.implicitHeight + 48
                 radius: theme.radius
-                color: "#18181b"
-                border.color: Qt.rgba(1, 1, 1, 0.08)
+                color: theme.surface
+                border.color: win.ink(0.08)
 
                 MouseArea { anchors.fill: parent }
 
@@ -441,7 +444,7 @@ ApplicationWindow {
                     Label {
                         Layout.fillWidth: true
                         text: win.pending ? win.pending.title : ""
-                        color: "white"
+                        color: theme.foreground
                         font.pixelSize: 16
                         wrapMode: Text.Wrap
                     }
@@ -495,7 +498,7 @@ ApplicationWindow {
         Rectangle {
             anchors.fill: parent
             visible: win.helpVisible
-            color: Qt.rgba(0, 0, 0, 0.75)
+            color: Qt.rgba(0, 0, 0, theme.light ? 0.35 : 0.75)
 
             MouseArea { anchors.fill: parent; onClicked: win.helpVisible = false }
 
@@ -504,8 +507,8 @@ ApplicationWindow {
                 width: Math.min(parent.width - 40, helpGrid.implicitWidth + 56)
                 height: helpGrid.implicitHeight + 56
                 radius: theme.radius
-                color: "#18181b"
-                border.color: Qt.rgba(1, 1, 1, 0.08)
+                color: theme.surface
+                border.color: win.ink(0.08)
 
                 GridLayout {
                     id: helpGrid
@@ -542,7 +545,7 @@ ApplicationWindow {
                             }
                             Label {
                                 text: modelData[1]
-                                color: "white"
+                                color: theme.foreground
                                 font.pixelSize: 14
                             }
                         }

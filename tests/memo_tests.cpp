@@ -209,6 +209,29 @@ private slots:
         QCOMPARE(theme.accentForeground(), QString("white"));
     }
 
+    void themeReadsPalette()
+    {
+        QTemporaryDir dir;
+        QDir(dir.path()).mkpath("theme");
+        write(dir.path() + "/theme/colors.toml",
+              "mode = \"light\"\nbackground = \"#ffffff\"\nlighter_background = \"#eeeeee\"\n"
+              "foreground = \"#000000\"\nred = \"#cc0000\"\n");
+        Theme theme(dir.path());
+        QVERIFY(theme.light());
+        QCOMPARE(theme.background(), QString("#ffffff"));
+        QCOMPARE(theme.surface(), QString("#eeeeee"));
+        QCOMPARE(theme.foreground(), QString("#000000"));
+        QCOMPARE(theme.error(), QString("#cc0000"));
+        QCOMPARE(theme.dim(), QString("#737373"));
+
+        // No theme keeps the original dark look.
+        QTemporaryDir empty;
+        Theme fallback(empty.path());
+        QVERIFY(!fallback.light());
+        QCOMPARE(fallback.background(), QString("#0e0e10"));
+        QCOMPARE(fallback.dim(), QString("#8a8a8f"));
+    }
+
     void themeFollowsHyprlandRounding()
     {
         QTemporaryDir dir;

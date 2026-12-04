@@ -61,16 +61,21 @@ void Theme::refreshRounding() {
     m_roundingTimeout.start();
 }
 
-QString Theme::readAccent(const QString &path) {
+static QString readText(const QString &path) {
     QFile file(path);
-    if (file.open(QIODevice::ReadOnly)) {
-        const QRegularExpression expression(R"re(^\s*accent\s*=\s*["'](#[0-9a-fA-F]{6})["'])re",
-                                            QRegularExpression::MultilineOption);
-        const auto match = expression.match(QString::fromUtf8(file.readAll()));
-        if (match.hasMatch())
-            return match.captured(1);
-    }
-    return "#FFD60A";
+    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
+}
+
+QString Theme::readColor(const QString &text, const QString &key, const QString &fallback) {
+    const QRegularExpression expression(R"re(^\s*)re" + QRegularExpression::escape(key)
+                                            + R"re(\s*=\s*["'](#[0-9a-fA-F]{6})["'])re",
+                                        QRegularExpression::MultilineOption);
+    const auto match = expression.match(text);
+    return match.hasMatch() ? match.captured(1) : fallback;
+}
+
+QString Theme::readAccent(const QString &path) {
+    return readColor(readText(path), "accent", "#FFD60A");
 }
 
 // Black or white, whichever reads on the accent (WCAG relative luminance).
@@ -100,9 +105,31 @@ void Theme::reload() {
         if (QFileInfo::exists(path))
             m_watcher.addPath(path);
 
-    const auto accent = readAccent(m_directory + "/theme/colors.toml");
-    if (accent != m_accent) {
+    // Without a theme the window keeps its original near-black look.
+    const auto text = readText(m_directory + "/theme/colors.toml");
+    const auto accent = readColor(text, "accent", "#FFD60A");
+    const bool light = QRegularExpression(R"re(^\s*mode\s*=\s*["']light["'])re", QRegularExpression::MultilineOption)
+                           .match(text).hasMatch();
+    const auto background = readColor(text, "background", "#0e0e10");
+    const auto foreground = readColor(text, "foreground", "#ffffff");
+    // Secondary text sits between the two, which reads the same in light and
+    // dark themes; themes disagree on what light_foreground means.
+    const QColor fg(foreground), bg(background);
+    const auto mix = [](double a, double b) { return a * .55 + b * .45; };
+    const auto dim = text.isEmpty() ? QString("#8a8a8f")
+        : QColor::fromRgbF(mix(fg.redF(), bg.redF()), mix(fg.greenF(), bg.greenF()), mix(fg.blueF(), bg.blueF()))
+              .name();
+    const QHash<QString, QString> colors{
+        {"background", background},
+        {"surface", readColor(text, "lighter_background", text.isEmpty() ? "#18181b" : background)},
+        {"foreground", foreground},
+        {"dim", dim},
+        {"error", readColor(text, "red", "#ff6b6b")},
+    };
+    if (accent != m_accent || colors != m_colors || light != m_light) {
         m_accent = accent;
+        m_colors = colors;
+        m_light = light;
         emit changed();
     }
 }
