@@ -13,7 +13,7 @@
 #include "theme.h"
 #include "translator.h"
 
-static const char *kVersion = "0.1.1";
+static const char *kVersion = "0.1.2";
 
 int main(int argc, char *argv[]) {
     const QString command = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QString();

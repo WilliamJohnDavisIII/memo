@@ -1,7 +1,7 @@
 # Maintainer: William John Davis III <58375683+WilliamJohnDavisIII@users.noreply.github.com>
 
 pkgname=memo
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='Record voice memos with one key, theme-synced for Omarchy'
 arch=('x86_64' 'aarch64')
